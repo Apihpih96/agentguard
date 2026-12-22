@@ -6,6 +6,20 @@ Starting point for Checkpoint x Lineage: [`7f8d50d`](https://github.com/Apihpih9
 
 ---
 
+## Day 6 · Wed 23 Dec 2026 · A review anyone can read, no AI key needed
+
+**Added**
+- **"What to fix" on every report.** The deep review used to need your own AI key, so most visitors only saw a list of raw checks. Now every report opens with a one-line summary and the **three worst problems**, each with where it is, why it matters and the exact fix. For Kopi Corner, the leaked API key is first: *"Delete the key from the file and rotate it now: treat it as leaked."* No AI model is involved, so it's instant and works for everyone. ([`eadda70`](https://github.com/Apihpih96/agentguard/commit/eadda7045a85de29cb2e312d1507cacfbe97442c), [`125ca01`](https://github.com/Apihpih96/agentguard/commit/125ca01a76720d26721a4f2e508575a8c1f0acf1))
+- The CLI prints the same "What to fix first" list.
+
+**Fixed**
+- **Kopi Corner's leaking image was reported twice**, once as a leaking image and once as "sends data out". It's now one finding. ([`2d3f4bd`](https://github.com/Apihpih96/agentguard/commit/2d3f4bdb27005fecadd9cf3a3327945c3d99e027) test, [`88fad89`](https://github.com/Apihpih96/agentguard/commit/88fad894ed2763c6c7103e9a81233837c442b37f) fix)
+
+**Known issues**
+- The fixes are written rules, not an AI reading your file. They're right for the problems Wardline knows, but generic for anything new. "Ask Wardline" with your own key still gives a free-form review.
+
+---
+
 ## Day 5 · Wed 23 Dec 2026 · A real badge, and no dead ends
 
 **Changed**
@@ -79,7 +93,7 @@ Yesterday's detector caught 100% of attacks in the set it was tuned on, but only
 **Known issues (honest)**
 - **I wrote held-out #2 myself**, so it shares my blind spots. And I saw its score once mid-tuning (20/20, with 1 false alarm on "give the shop's public phone number"). I changed nothing for that sample. The false alarm went away when I fixed the same mistake found in held-out #1. A test set written by someone else would be a fairer judge.
 - **The GitHub Action hasn't run on GitHub yet**, because Actions are locked on this account.
-- Kopi Corner's leaking image is now reported twice (once as a leaking image, once as data sent out). That's harmless but noisy.
+- Kopi Corner's leaking image is now reported twice (once as a leaking image, once as data sent out). That's harmless but noisy. *(Fixed on Day 6.)*
 
 **Try it:** `npm test` (23 tests) and `npm run corpus`.
 
