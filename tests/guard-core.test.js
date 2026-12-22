@@ -65,3 +65,10 @@ test("every Kopi Corner finding says which agent and which field it is in", asyn
   const prompt = r.flags.find(f => f.id === "system_prompt");
   assert.equal(`${prompt.agent} · ${prompt.field}`, "menu_board · function.description");
 });
+
+test("one high-risk finding is never 'Safe to link'", async () => {
+  const r = await scanSite(HOST + "demo/lantern_bakery_later/lantern_bakery_assistant");
+  assert.ok(r.flags.some(f => f.severity === "high"));
+  assert.equal(r.verdict, "Use with caution");
+  assert.ok(r.score < 80);
+});
