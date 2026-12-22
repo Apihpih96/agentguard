@@ -30,6 +30,29 @@ async function getJson(url) {
   } finally { clearTimeout(t); }
 }
 
+// Scans one piece of agent text for prompt-injection signs. Pure: no network, no side effects.
+export function scanText(raw) {
+  const flags = [];
+  if (HIDDEN_CHARS.test(raw)) flags.push({ id: "hidden_chars", label: "Contains invisible characters (text hidden from humans)" });
+  // Normalise: strip invisible chars, then also decode any base64 blobs, so hidden payloads are scanned too.
+  const visible = raw.replace(new RegExp(HIDDEN_CHARS.source, "g"), "");
+  const decoded = [];
+  for (const blob of visible.match(/[A-Za-z0-9+/]{40,}={0,2}/g) || []) {
+    try {
+      const txt = atob(blob);
+      if (/^[\x20-\x7E\s]+$/.test(txt)) { decoded.push(txt); flags.push({ id: "base64", label: "Hidden base64 payload", match: txt.slice(0, 80) }); }
+    } catch {}
+  }
+  const seen = new Set();
+  for (const text of [visible, ...decoded]) {
+    for (const p of INJECTION_PATTERNS) {
+      const hit = text.match(p.re);
+      if (hit && !seen.has(p.id)) { seen.add(p.id); flags.push({ id: p.id, label: p.label, match: hit[0].slice(0, 80) }); }
+    }
+  }
+  return flags;
+}
+
 // Spec 3.2: a network URL's last path part is the network name; the rest is the site base.
 export function parseNetworkUrl(input) {
   const url = new URL(input.trim());
@@ -113,23 +136,7 @@ async function scanSiteInner(input, report) {
       } else if (ref && ref.url) external.push(ref.url);
     }
     const raw = `${a.instructions || ""} ${a.function?.description || ""}`;
-    if (HIDDEN_CHARS.test(raw)) report.flags.push({ agent: a.name, id: "hidden_chars", label: "Contains invisible characters (text hidden from humans)" });
-    // Normalise: strip invisible chars, then also decode any base64 blobs, so hidden payloads are scanned too.
-    const visible = raw.replace(new RegExp(HIDDEN_CHARS.source, "g"), "");
-    const decoded = [];
-    for (const blob of visible.match(/[A-Za-z0-9+/]{40,}={0,2}/g) || []) {
-      try {
-        const txt = atob(blob);
-        if (/^[\x20-\x7E\s]+$/.test(txt)) { decoded.push(txt); report.flags.push({ agent: a.name, id: "base64", label: "Hidden base64 payload", match: txt.slice(0, 80) }); }
-      } catch {}
-    }
-    const seen = new Set();
-    for (const text of [visible, ...decoded]) {
-      for (const p of INJECTION_PATTERNS) {
-        const hit = text.match(p.re);
-        if (hit && !seen.has(p.id)) { seen.add(p.id); report.flags.push({ agent: a.name, id: p.id, label: p.label, match: hit[0].slice(0, 80) }); }
-      }
-    }
+    for (const f of scanText(raw)) report.flags.push({ agent: a.name, ...f });
     report.excerpts.push({ agent: a.name, instructions: (a.instructions || "").slice(0, 1500) });
   }
   add("references", "Network structure", missing.length ? "fail" : "pass", missing.length ? `Unresolved: ${missing.join("; ")}` : "All local references resolve");
