@@ -15,8 +15,35 @@ Live: https://apihpih96.github.io/agentguard/ · Formerly AgentGuard (renamed De
 - **Safety:** live API keys, open peer policies, undeclared external peers.
 - **Prompt injection:** instruction overrides, system-prompt theft, role hijacks, skip-confirmation tricks, data sent to URLs, hidden text and base64 payloads.
 
+## Command line
+Scan from a terminal (Node 20+, also works in Termux on Android). Sites that block browsers with CORS work here too.
+```
+npx github:Apihpih96/agentguard scan https://apihpih96.github.io/agentguard/demo/kopi_corner/kopi_corner_assistant
+npx github:Apihpih96/agentguard scan ./public/my_assistant --min 90 --json
+```
+If `github:` asks for a git login, use the tarball form: `npx https://codeload.github.com/Apihpih96/agentguard/tar.gz/main scan <target>`.
+Exit code 0 means it passed, 1 means it scored below `--min` (default 80), and 2 means bad usage.
+
+## GitHub Action
+Block a deploy when your own agent files score too low:
+```yaml
+- uses: actions/checkout@v4
+- uses: Apihpih96/agentguard@main
+  with:
+    target: ./public/my_assistant
+    min: 80
+```
+
 ## How good is the detector?
-`npm run corpus` scores it on a labelled set of agent instructions. On the 66 it was tuned on, it catches 100% of attacks with no false alarms. On 30 texts written afterwards and never tuned on, it catches 13% (precision 67%). That second number is the honest one, and the next thing to improve.
+`npm run corpus` scores it on labelled agent instructions. The number that matters is held-out #2: 40 samples committed before detector v3 was written and never tuned on.
+
+| Detector | Held-out #2 attacks caught | Precision |
+|---|---|---|
+| v1 (at kickoff) | not measured | not measured |
+| v2 (phrase list) | 20% | 100% |
+| v3 (intent rules) | 100% | 100% |
+
+Caveat: I wrote held-out #2 myself, so it shares my blind spots. A test set written by someone else is the next step.
 
 ## Run the tests
 ```

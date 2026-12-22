@@ -1,0 +1,31 @@
+name: Wardline scan
+description: Fail the job when an agentic site (or local agent files) scores below a minimum trust score.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  target:
+    description: Network URL or a local path to agent files, for example ./public/my_assistant
+    required: true
+  min:
+    description: Lowest passing score (0 to 100)
+    default: "80"
+outputs:
+  score:
+    description: The trust score
+    value: ${{ steps.scan.outputs.score }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - id: scan
+      shell: bash
+      run: |
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/wardline.js" scan "${{ inputs.target }}" --min "${{ inputs.min }}" --json > wardline-report.json
+        code=$?
+        echo "score=$(node -e 'console.log(require("./wardline-report.json").score)')" >> "$GITHUB_OUTPUT"
+        node "$GITHUB_ACTION_PATH/bin/wardline.js" scan "${{ inputs.target }}" --min "${{ inputs.min }}"
+        exit $code
