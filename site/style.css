@@ -68,3 +68,4 @@ footer p{margin:4px 0}
 }
 .where{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
 .drift{margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-size:14px}.drift ul{margin:8px 0 10px;padding-left:18px}.drift li{background:none;border:0;padding:2px 0}.bad-box{border-color:#f8717166;background:#f871711a}.good-box{border-color:#34d39955;background:#34d39914}.drift ins{text-decoration:none;color:var(--bad);background:#f8717122;border-radius:4px;padding:0 3px}.pin-btn{padding:7px 14px;font-size:13px}.muted{color:var(--muted)}
+.badge-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}.badge-row svg{max-width:100%;height:auto}

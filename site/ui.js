@@ -1,4 +1,5 @@
 import { diffSnapshots } from "./drift.js";
+import { badgeSvg } from "./badge.js";
 
 const icon = { pass: "✅", warn: "⚠️", fail: "❌" };
 const sev = { high: "🔴 High", medium: "🟠 Medium", low: "⚪ Low" };
@@ -49,6 +50,8 @@ export function renderReport(r) {
   const el = document.querySelector("#report");
   if (!el) return;
   const cls = r.score >= 80 ? "good" : r.score >= 50 ? "mid" : "bad";
+  const link = `${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}${r.fingerprint ? `&pin=${r.fingerprint.slice(0, 16)}` : ""}`;
+  const svg = badgeSvg(r);
   el.innerHTML = `
     <div class="score ${cls}"><span>${r.score}</span><small>/100</small></div>
     <p class="verdict">${esc(r.verdict)}${r.network ? ` · ${esc(r.network)}` : ""}</p>
@@ -58,6 +61,14 @@ export function renderReport(r) {
     <h3>Injection flags</h3>
     ${r.flags.length ? `<ul>${r.flags.map(f => `<li>${sev[f.severity] || "🚩"} <b>${esc(f.agent)}</b> <span class="where">${esc(f.field || "")}</span>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}${f.match.length >= 80 ? "…" : ""}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
     <h3>Badge</h3>
-    <code class="badge">&lt;a href="${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}${r.fingerprint ? `&amp;pin=${r.fingerprint.slice(0, 16)}` : ""}"&gt;Wardline ${r.score}/100&lt;/a&gt;</code>`;
+    <div class="badge-row">${svg}<button type="button" class="pin-btn" data-dl>Download SVG</button></div>
+    <p class="muted">Paste into your README. It links to this report${r.fingerprint ? ", pinned to this exact version" : ""}:</p>
+    <code class="badge">[![Wardline ${r.score}/100](wardline-badge.svg)](${esc(link)})</code>
+    <p class="muted">Keep the badge current in CI with <code>npx github:Apihpih96/agentguard badge ${esc(r.input)} --out wardline-badge.svg</code></p>`;
+  el.querySelector("[data-dl]")?.addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    a.download = "wardline-badge.svg"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
   el.querySelectorAll("[data-pin],[data-repin]").forEach(b => b.addEventListener("click", () => { savePin(r); renderReport(r); }));
 }
