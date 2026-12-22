@@ -1,4 +1,4 @@
-name: Deploy AgentGuard to GitHub Pages
+name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
@@ -18,8 +18,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack site
-        run: mkdir -p public && unzip -q site.zip -d public && touch public/.nojekyll
+      - name: Prepare site
+        run: cp -r site public && touch public/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
