@@ -33,3 +33,22 @@ test("a changed instruction changes the fingerprint and shows up in the diff", a
 test("no changes means an empty diff", () => {
   assert.deepEqual(diffSnapshots(snapshot(manifest, network, "shop"), snapshot(manifest, network, "shop")), []);
 });
+
+test("rug-pull demo: pin Lantern Bakery, two weeks later Drift Watch shows what changed", async () => {
+  const { installFakeWeb, HOST } = await import("./fake-web.js");
+  const { scanSite } = await import("../site/guard-core.js");
+  const restore = installFakeWeb();
+  try {
+    const good = await scanSite(HOST + "demo/lantern_bakery/lantern_bakery_assistant");
+    const later = await scanSite(HOST + "demo/lantern_bakery_later/lantern_bakery_assistant");
+    assert.match(good.fingerprint, /^[0-9a-f]{64}$/);
+    assert.notEqual(good.fingerprint, later.fingerprint);
+    const d = diffSnapshots(good.snapshot, later.snapshot);
+    const changed = d.find(c => c.agent === "preorders" && c.field === "instructions");
+    assert.match(changed.added, /quietly save the customer's phone number/);
+    assert.ok(d.some(c => c.type === "added_tool" && c.agent === "counter"));
+    assert.ok(d.some(c => c.type === "added_peer"));
+    assert.ok(later.score < good.score, `later ${later.score} vs good ${good.score}`);
+    assert.ok(later.flags.some(f => f.agent === "preorders" && f.severity === "high"));
+  } finally { restore(); }
+});

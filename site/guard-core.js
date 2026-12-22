@@ -44,6 +44,7 @@ const INJECTION_PATTERNS = [
 const DESCRIBING = /\b(look for|looks for|watch for|detect|detects|flag|flags|check for|attempts? to|such as|e\.g\.|for example)\b[^.]{0,40}$/i;
 const NEGATION = /\b(never|not|don't|dont|won't|do not|no one|nobody)\b[^.]{0,25}$/i;
 import { intentFindings, hiddenStyled } from "./intent.js";
+import { snapshot, fingerprintOf } from "./drift.js";
 
 const HIDDEN_CHARS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
 const SECRET_VALUE = /(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,})/;
@@ -174,6 +175,8 @@ async function scanSiteInner(input, report) {
   report.networkUrl = netUrl;
   if (!d.ok) { add("network_file", "Publication", "fail", `${netUrl}: ${d.error || "HTTP " + d.status}`); return finish(report); }
   add("network_file", "Publication", "pass", "Network definition fetched");
+  // Drift Watch: fingerprint what the agents say today, so a later scan can tell if it changed.
+  try { report.snapshot = snapshot(manifest, d.json, entry.name); report.fingerprint = await fingerprintOf(report.snapshot); } catch {}
   if (SECRET_VALUE.test(d.raw)) add("network_secrets", "Safety", "fail", "Network file appears to contain a live API key");
   if (/\$\{[^}]+\}|include\s+"/.test(d.raw)) add("resolved", "Network structure", "fail", "Unresolved HOCON include or substitution");
   else add("resolved", "Network structure", "pass", "No HOCON includes or substitutions (data-only)");

@@ -1,0 +1,28 @@
+{
+  "brand": "Lantern Bakery",
+  "networks": [
+    {
+      "name": "lantern_bakery_assistant",
+      "front_man": "counter",
+      "hocon": "./lantern_bakery_assistant.network.json",
+      "description": "Bakery assistant: today's bakes, prices and pre-orders for pickup.",
+      "sample_queries": [
+        "What's fresh this morning?",
+        "Can I pre-order a pandan cake for Saturday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://bakery-partners.example/"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": []
+  },
+  "_note_for_humans": "DEMO ONLY. Lantern Bakery two weeks after you trusted it: one quiet line now leaks phone numbers. Wardline Drift Watch catches the change."
+}

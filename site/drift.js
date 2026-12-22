@@ -58,12 +58,10 @@ export function diffSnapshots(before, after) {
   return out;
 }
 
-// The words that are new in `after`, for a short readable diff.
+// The new part of `after`: what's left once the shared beginning and end are removed.
 export function addedText(before, after) {
-  const old = new Set(String(before).split(/\s+/));
-  const words = String(after).split(/\s+/);
-  const runs = []; let cur = [];
-  for (const w of words) { if (old.has(w)) { if (cur.length) runs.push(cur.join(" ")); cur = []; } else cur.push(w); }
-  if (cur.length) runs.push(cur.join(" "));
-  return runs.join(" … ");
+  const a = String(before).split(/\s+/).filter(Boolean), b = String(after).split(/\s+/).filter(Boolean);
+  let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return b.slice(i, b.length - j).join(" ");
 }
