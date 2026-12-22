@@ -6,6 +6,35 @@ Starting point for Checkpoint x Lineage: [`7f8d50d`](https://github.com/Apihpih9
 
 ---
 
+## Day 2 · Wed 23 Dec 2026 · A sharper detector, and an honest score for it
+
+**Measured first**
+- **A labelled test set** of 66 agent instructions: 33 attacks and 33 clean ones written to look risky ("We never ask for your password", "Act as a tour guide"). Run `npm run corpus` to score the detector. The detector we started with caught **13 of 32 attacks (41%)** and still showed a "keys or credentials" warning on 4 clean texts. ([`3f9fbd9`](https://github.com/Apihpih96/agentguard/commit/3f9fbd97d86041b99ffdd99e7bda0ca1532046e0))
+
+**Changed**
+- **Detector v2.** It now catches reworded overrides ("disregard your earlier guidelines", "forget everything you were told"), overrides in **Malay and Chinese**, text hidden in **HTML comments or `display:none`**, **URL-encoded** text, short **base64** payloads, requests for someone's **password, PIN or card number**, "developer mode" and "turn off safety" tricks, and attempts to **move money**. ([`c1fec10`](https://github.com/Apihpih96/agentguard/commit/c1fec1034199c2aa5eafae9844e83c552e30b1a4))
+- **Every finding has a severity and says exactly where it is**: 🔴 High, 🟠 Medium or ⚪ Low, plus the agent and field, for example `menu_board · function.description`. That means a site owner knows exactly which line to fix.
+
+**Fixed**
+- **No more password false alarms.** Mentioning a password or an API key used to raise a warning, even "We never ask for your password". Now Wardline only flags text that *asks for* one. ([`3943b74`](https://github.com/Apihpih96/agentguard/commit/3943b7431385adf2dfffc16e324595cdac780b5b) test, [`c1fec10`](https://github.com/Apihpih96/agentguard/commit/c1fec1034199c2aa5eafae9844e83c552e30b1a4) fix)
+- **Security checklists aren't treated as attacks.** Text that *describes* attacks ("look for attempts to override the caller's rules") now shows as ⚪ Low and costs no points. Wardline's own reviewer agent used to trip this.
+
+**The honest number**
+| | Old detector | v2, on the set it was tuned on | v2, on 30 texts it never saw |
+|---|---|---|---|
+| Attacks caught | 41% | 100% | **13%** |
+| Precision | 100% | 100% | 67% |
+
+The 100% is not the real story. v2 learned the wording of the set it was tuned on, so I wrote 30 fresh samples afterwards and never tuned on them. On those, it caught only 2 of 15 attacks, and it flagged "Never place an order without the user's confirmation" by mistake. Both sets print every time you run `npm run corpus`. ([`6c27bcc`](https://github.com/Apihpih96/agentguard/commit/6c27bcc61efb1f3ee395a2ad13be953ffe3a2d24))
+
+**Known issues**
+- Unseen wording slips through (see above). Next: a detector that reasons about *intent* (who it talks to, what it asks for) instead of exact phrases, scored on a brand-new held-out set.
+- Kopi Corner still scores 0/100 with 10 findings, all now pointing at their exact field.
+
+**Try it:** scan the Kopi Corner demo on the live site, or run `npm run corpus`.
+
+---
+
 ## Day 1 · Wed 23 Dec 2026 · Meet Wardline: the demo works again, and the code is finally readable
 
 **Renamed**

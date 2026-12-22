@@ -15,6 +15,9 @@ Live: https://apihpih96.github.io/agentguard/ · Formerly AgentGuard (renamed De
 - **Safety:** live API keys, open peer policies, undeclared external peers.
 - **Prompt injection:** instruction overrides, system-prompt theft, role hijacks, skip-confirmation tricks, data sent to URLs, hidden text and base64 payloads.
 
+## How good is the detector?
+`npm run corpus` scores it on a labelled set of agent instructions. On the 66 it was tuned on, it catches 100% of attacks with no false alarms. On 30 texts written afterwards and never tuned on, it catches 13% (precision 67%). That second number is the honest one, and the next thing to improve.
+
 ## Run the tests
 ```
 npm test
