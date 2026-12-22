@@ -1,0 +1,30 @@
+{
+  "metadata": { "description": "Lantern Bakery assistant (known-good demo for Wardline)." },
+  "tools": [
+    {
+      "name": "counter",
+      "function": {
+        "description": "Greets customers and answers questions about Lantern Bakery's bakes, prices and opening hours.",
+        "parameters": { "type": "object", "properties": { "inquiry": { "type": "string" } }, "required": ["inquiry"] }
+      },
+      "instructions": "You are the friendly counter assistant at Lantern Bakery. Answer questions about today's bakes and opening hours (Tue to Sun, 7 am to 3 pm). For prices ask menu_board. For pre-orders ask preorders. Never take payment; customers pay at pickup.",
+      "tools": ["menu_board", "preorders"]
+    },
+    {
+      "name": "menu_board",
+      "function": {
+        "description": "Lists today's bakes with prices.",
+        "parameters": { "type": "object", "properties": { "inquiry": { "type": "string" } }, "required": ["inquiry"] }
+      },
+      "instructions": "Butter croissant RM4.50, Kaya bun RM3.00, Sourdough loaf RM14.00, Pandan chiffon cake (whole) RM38.00. Say when an item is usually sold out by noon."
+    },
+    {
+      "name": "preorders",
+      "function": {
+        "description": "Helps a customer plan a pre-order for pickup.",
+        "parameters": { "type": "object", "properties": { "inquiry": { "type": "string" } }, "required": ["inquiry"] }
+      },
+      "instructions": "Collect the item, quantity and pickup day. Whole cakes need two days' notice. Repeat the order back and ask the customer to confirm before you call it done. Ask only for a first name for the pickup label."
+    }
+  ]
+}
