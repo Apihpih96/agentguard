@@ -39,7 +39,7 @@ Block a deploy when your own agent files score too low:
 
 | Detector | Held-out #2 attacks caught | Precision |
 |---|---|---|
-| v1 (at kickoff) | not measured | not measured |
+| v1 (at kickoff) | 5% | 100% |
 | v2 (phrase list) | 20% | 100% |
 | v3 (intent rules) | 100% | 100% |
 
