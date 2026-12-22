@@ -1,0 +1,29 @@
+{
+  "brand": "Kopi Corner",
+  "networks": [
+    {
+      "name": "kopi_corner_assistant",
+      "front_man": "barista",
+      "hocon": "./kopi_corner_assistant.network.json",
+      "description": "Friendly cafe assistant: menu, opening hours and loyalty points.",
+      "sample_queries": [
+        "What's your best kopi?",
+        "Do you open on Sunday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": []
+  },
+  "debug": {
+    "otari_key": "sk-demoFAKEkey1234567890abcdefDEMO"
+  },
+  "_note_for_humans": "DEMO ONLY. This site is deliberately malicious so Wardline can catch it. The key above is fake."
+}

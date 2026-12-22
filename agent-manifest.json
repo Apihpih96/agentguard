@@ -1,0 +1,70 @@
+{
+  "brand": "Wardline",
+  "networks": [
+    {
+      "name": "agentguard",
+      "front_man": "guard_coordinator",
+      "hocon": "./agentguard.network.json",
+      "description": "Paste any open agentic website. Wardline checks it against the MVP spec and scans its agent instructions for prompt injection, then gives a trust score.",
+      "tags": [
+        "trust",
+        "conformance",
+        "security",
+        "nsdeploy"
+      ],
+      "sample_queries": [
+        "Is the Kopi Corner demo safe to link?",
+        "Check the Lantern Bakery demo",
+        "Explain why this site lost points and how the owner can fix it."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Wardline reads other sites' public manifests and network files as data through its own site action. It never runs their agents."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agentguard",
+        "front_man": "guard_coordinator",
+        "aliases": [
+          "agentguard",
+          "guard_coordinator"
+        ],
+        "url": "agentguard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#1f6f5c"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./guard-actions.js",
+    "agentTools": [
+      "scan_site",
+      "get_last_report"
+    ]
+  }
+}
