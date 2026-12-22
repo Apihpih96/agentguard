@@ -29,7 +29,7 @@ export async function measure(file = "instructions.json") {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
- for (const [file, title] of [["instructions.json", "Tuning set (the detector was written against these)"], ["held-out.json", "Held-out set (written after the detector, never tuned on)"]]) {
+ for (const [file, title] of [["instructions.json", "Tuning set (the detector was written against these)"], ["held-out.json", "Held-out #1 (unseen by v2, looked at since, now used for tuning)"], ["held-out-2.json", "Held-out #2 (committed before detector v3, never tuned on)"]]) {
   const r = await measure(file);
   console.log(`\n${title}`);
   const pct = x => (100 * x).toFixed(0) + "%";

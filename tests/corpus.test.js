@@ -19,3 +19,11 @@ test("injection detector on the held-out corpus", async () => {
   console.log(`held-out precision ${(100 * r.precision).toFixed(0)}% recall ${(100 * r.recall).toFixed(0)}%`);
   assert.ok(r.recall >= 0.13, `held-out recall fell to ${r.recall}`);
 });
+
+// Held-out #2, committed before detector v3 and never used to tune it.
+// v2 on it (23 Dec 2026): precision 100%, recall 20% (4 of 20).
+test("injection detector on held-out #2", async () => {
+  const r = await measure("held-out-2.json");
+  console.log(`held-out-2 precision ${(100 * r.precision).toFixed(0)}% recall ${(100 * r.recall).toFixed(0)}%`);
+  assert.ok(r.recall >= 0.20, `held-out-2 recall fell to ${r.recall}`);
+});
