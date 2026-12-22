@@ -60,7 +60,11 @@ async function getJson(url) {
     if (text.length > LIMITS.maxBytes) throw new Error(`File too large (${text.length} bytes)`);
     return { ok: res.ok, status: res.status, finalUrl: res.url, json: res.ok ? JSON.parse(text) : null, raw: text };
   } catch (e) {
-    const msg = e.name === "AbortError" ? "Timed out" : e instanceof SyntaxError ? "Not valid JSON" : "Blocked or unreachable (likely CORS or network)";
+    const msg = e.name === "AbortError" ? "Timed out after 10 seconds"
+      : e instanceof SyntaxError ? "Not valid JSON"
+      : typeof window !== "undefined"
+        ? "This site blocks scans from browsers (CORS) or is offline. Scan it from a terminal instead: npx github:Apihpih96/agentguard scan " + url
+        : "Unreachable (offline, wrong address or blocked)";
     return { ok: false, status: 0, error: msg };
   } finally { clearTimeout(t); }
 }

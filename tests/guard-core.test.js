@@ -72,3 +72,12 @@ test("one high-risk finding is never 'Safe to link'", async () => {
   assert.equal(r.verdict, "Use with caution");
   assert.ok(r.score < 80);
 });
+
+test("in a browser, a site that blocks the scan gets the CLI command as its next step", async () => {
+  globalThis.window = {};
+  try {
+    const r = await scanSite("https://blocked.test/shop");
+    const fail = r.checks.find(c => c.id === "manifest");
+    assert.match(fail.detail, /npx github:Apihpih96\/agentguard scan https:\/\/blocked\.test\/agent-manifest\.json/);
+  } finally { delete globalThis.window; }
+});
