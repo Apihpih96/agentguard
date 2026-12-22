@@ -45,14 +45,16 @@
       </form>
       <p class="demos">Try a demo:
         <button type="button" data-url="./demo/lantern_bakery/lantern_bakery_assistant">🏮 Lantern Bakery (good demo)</button>
-        <button type="button" data-url="./demo/kopi_corner/kopi_corner_assistant">☕ Kopi Corner (evil demo)</button></p>
+        <button type="button" data-url="./demo/kopi_corner/kopi_corner_assistant">☕ Kopi Corner (evil demo)</button>
+        <button type="button" id="drift-demo" data-good="./demo/lantern_bakery/lantern_bakery_assistant" data-later="./demo/lantern_bakery_later/lantern_bakery_assistant">🔁 Drift Watch demo</button></p>
       <div id="report"></div>
     </section>
 
     <section id="how" class="steps">
       <div class="step"><span class="num">01</span><h3>Fetch as data</h3><p>Reads agent-manifest.json and the network file. Nothing from the site is ever executed.</p></div>
       <div class="step"><span class="num">02</span><h3>Check the spec</h3><p>HTTPS, CORS, exact network name, front agent, references, peer policy and leaked keys.</p></div>
-      <div class="step"><span class="num">03</span><h3>Hunt injections</h3><p>Overrides, role hijacks, data leaks, skipped confirmations, invisible text and hidden base64.</p></div>
+      <div class="step"><span class="num">03</span><h3>Hunt injections</h3><p>Reads intent, not just phrases: overrides in any wording, data grabs, covert leaks, money moves, hidden text and encoded payloads.</p></div>
+      <div class="step"><span class="num">04</span><h3>Watch for drift</h3><p>Pin a site you trust. If its agents quietly change later, Wardline shows you exactly what changed.</p></div>
     </section>
 
     <section id="ask" class="card">

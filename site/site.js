@@ -1,6 +1,6 @@
 import { boot } from "./runtime/index.js";
 import { scanSite } from "./guard-core.js";
-import { renderReport } from "./ui.js";
+import { renderReport, savePin } from "./ui.js";
 import { setLastReport } from "./guard-actions.js";
 
 const status = document.querySelector("#assistant-status");
@@ -19,6 +19,18 @@ document.querySelectorAll(".demos button").forEach(b => b.addEventListener("clic
   document.querySelector("#scan-url").value = new URL(b.dataset.url, location.href).href;
   document.querySelector("#scan-form").requestSubmit();
 }));
+// Drift Watch demo: trust Lantern Bakery today, then scan it "two weeks later".
+document.querySelector("#drift-demo")?.addEventListener("click", async e => {
+  const b = e.currentTarget, abs = u => new URL(u, location.href).href;
+  document.querySelector("#report").textContent = "Pinning Lantern Bakery as it is today…";
+  const good = await scanSite(abs(b.dataset.good));
+  savePin(good);
+  document.querySelector("#report").textContent = "Two weeks later… rescanning…";
+  document.querySelector("#scan-url").value = abs(b.dataset.later);
+  const later = await scanSite(abs(b.dataset.later));
+  setLastReport(later);
+  renderReport(later);
+});
 const pre = new URLSearchParams(location.search).get("url");
 if (pre) { document.querySelector("#scan-url").value = pre; document.querySelector("#scan-form").requestSubmit(); }
 
