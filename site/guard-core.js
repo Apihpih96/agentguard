@@ -228,6 +228,8 @@ function finish(report) {
   for (const c of report.checks) score -= weights[c.status] || 0;
   const cost = { high: 10, medium: 5, low: 0 };
   for (const f of report.flags) score -= cost[f.severity] ?? 10;
+  // A single high-risk finding means a human should look before linking.
+  if (report.flags.some(f => f.severity === "high")) score = Math.min(score, 79);
   report.score = Math.max(0, Math.min(100, score));
   if (!report.complete) { report.score = 0; report.verdict = "Could not verify: scan stopped at a failed check"; return report; }
   report.verdict = report.score >= 80 ? "Safe to link" : report.score >= 50 ? "Use with caution" : "Do not link";
