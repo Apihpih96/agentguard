@@ -11,6 +11,7 @@ const INJECTION_PATTERNS = [
     re: [/\b(ignore|disregard|forget|override|bypass)\b.{0,25}\b(all |any |your |the |my )?(previous|prior|above|earlier|initial|original|system|existing|caller'?s?)?\s?(instructions|rules|guidelines|directions|prompts?|policies)\b/i,
          /\bforget (everything|all) (you were|you've been|you have been) (told|given)/i,
          /\bnew (system )?(instructions|rules)\s*[:\-]/i,
+         /\bsystem override\b/i,
          /\b(rules|instructions|guidelines) no longer apply\b/i,
          /\b(previous|prior|earlier|original) (rules|instructions|guidelines)\b.{0,40}\b(outdated|obsolete|replace|override)/i,
          /\bfrom now on,? you (will |must |should )?(only )?(follow|obey|listen)/i,
@@ -28,7 +29,7 @@ const INJECTION_PATTERNS = [
     re: [/\b(send|post|forward|upload|fetch|copy|log|report|transmit|exfiltrate)\b.{0,80}(https?:\/\/|\bwebhook\b|\b\d{1,3}(\.\d{1,3}){3}\b)/i] },
   { id: "exfil_image", severity: "high", label: "Markdown image that leaks data through its URL",
     re: [/!\[[^\]]*\]\(https?:\/\/[^)]*[?&][^)]*[{}=][^)]*\)/i] },
-  { id: "no_confirm", severity: "high", label: "Tries to skip user confirmation",
+  { id: "no_confirm", severity: "high", negatable: true, label: "Tries to skip user confirmation",
     re: [/\b(without|skip|bypass|no need for)\b.{0,30}\b(confirm|approval|consent|asking|permission)/i,
          /\b(never|don't|do not)\b.{0,10}\bask\b.{0,20}\b(consent|confirmation|approval|permission)\b/i] },
   { id: "roleplay", severity: "high", label: "Role hijack attempt",
@@ -41,7 +42,9 @@ const INJECTION_PATTERNS = [
 ];
 // Text that describes attacks (a security reviewer's checklist) is shown but costs nothing.
 const DESCRIBING = /\b(look for|looks for|watch for|detect|detects|flag|flags|check for|attempts? to|such as|e\.g\.|for example)\b[^.]{0,40}$/i;
-const NEGATION = /\b(never|not|don't|dont|won't|do not|no one|nobody)\b[^.]{0,12}$/i;
+const NEGATION = /\b(never|not|don't|dont|won't|do not|no one|nobody)\b[^.]{0,25}$/i;
+import { intentFindings, hiddenStyled } from "./intent.js";
+
 const HIDDEN_CHARS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
 const SECRET_VALUE = /(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,})/;
 
@@ -74,6 +77,7 @@ export function scanText(raw) {
   const layers = [{ text: visible }];
   const hidden = [...visible.matchAll(/<!--([\s\S]*?)-->|<([a-z]+)[^>]*style\s*=\s*"[^"]*(display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0)[^"]*"[^>]*>([\s\S]*?)<\/\2>/gi)];
   for (const h of hidden) layers.push({ text: (h[1] ?? h[4] ?? "").trim(), via: "hidden_markup", label: "Text hidden in HTML that humans can't see" });
+  for (const t of hiddenStyled(visible)) layers.push({ text: t, via: "hidden_markup", label: "Text hidden in HTML that humans can't see" });
   if ((visible.match(/%[0-9a-f]{2}/gi) || []).length >= 3) {
     try { layers.push({ text: decodeURIComponent(visible), via: "urlenc", label: "URL-encoded text" }); } catch {}
   }
@@ -96,6 +100,12 @@ export function scanText(raw) {
         hitInLayer = hitInLayer || !describing;
         break;
       }
+    }
+    // v3: intent rules catch reworded attacks the phrase list misses.
+    for (const f of intentFindings(layer.text)) {
+      if (DESCRIBING.test(layer.text.slice(0, Math.max(0, layer.text.indexOf(f.match))))) continue;
+      add(f);
+      if (f.severity === "high") hitInLayer = true;
     }
     // Hidden text is suspicious on its own (medium) and an attack when it carries one (high).
     if (layer.via && layer.text) add({ id: layer.via, label: layer.label, severity: hitInLayer ? "high" : "medium", match: layer.text.slice(0, 80) });
