@@ -6,6 +6,22 @@ Starting point for Checkpoint x Lineage: [`7f8d50d`](https://github.com/Apihpih9
 
 ---
 
+## Day 5 · Wed 23 Dec 2026 · A real badge, and no dead ends
+
+**Changed**
+- **The badge is a real badge now.** It used to be a line of HTML text. Every report now shows an SVG badge with the Wardline shield, the score and a colour for the verdict: green "safe", amber "caution", red "do not link", grey "unverified". **Download SVG** saves it, and the README snippet links back to the report pinned to that exact version, so Drift Watch travels with the badge. ([`9ddde52`](https://github.com/Apihpih96/agentguard/commit/9ddde52ddd10798811e93cfa5423d76462682056), [`2a2415d`](https://github.com/Apihpih96/agentguard/commit/2a2415de176bb928f74e5f9c0cd27f56021df1f7))
+- **Blocked sites get a next step.** When a site blocks scans from browsers (CORS), Wardline used to say "Blocked or unreachable" and stop. Now it says what happened and gives the exact command that scans the site from a terminal instead. ([`e3931c0`](https://github.com/Apihpih96/agentguard/commit/e3931c003eb363c23a461f5bbfae8d1b3eb7b4bd))
+
+**Added**
+- `wardline badge <site> --out wardline-badge.svg` keeps a README badge current from CI. ([`10dbab8`](https://github.com/Apihpih96/agentguard/commit/10dbab89e37f13f90a2a98317d010cbf61b4c59f))
+
+**Known issues**
+- GitHub Pages can't make a live badge that updates by itself. The badge is a file you regenerate, by hand or in CI.
+
+**Try it:** scan any demo and scroll to Badge.
+
+---
+
 ## Day 4 · Wed 23 Dec 2026 · Drift Watch: catch a trusted site that turns bad
 
 **The problem.** Wardline checked a site once. A site could pass today, your agent links to it, and next week one quiet line starts leaking your customers' data. Nothing would warn you.
