@@ -60,3 +60,13 @@ test("verify without a lock file explains what to do", async () => {
   assert.equal(r.code, 2);
   assert.match(r.stderr, /wardline pin/);
 });
+
+test("CLI badge writes an SVG for a README", async () => {
+  const { mkdtemp, readFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const out = (await mkdtemp(tmpdir() + "/wardline-")) + "/badge.svg";
+  const r = await run("badge", "site/demo/lantern_bakery/lantern_bakery_assistant", "--out", out);
+  assert.equal(r.code, 0);
+  const svg = await readFile(out, "utf8");
+  assert.match(svg, /100\/100 safe/);
+});

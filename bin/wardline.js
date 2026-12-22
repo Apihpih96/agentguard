@@ -6,6 +6,7 @@ import { resolve, sep } from "node:path";
 import { existsSync } from "node:fs";
 import { scanSite } from "../site/guard-core.js";
 import { diffSnapshots } from "../site/drift.js";
+import { badgeSvg } from "../site/badge.js";
 
 const HELP = `Wardline: check an agentic website before your agent links to it.
 
@@ -13,6 +14,7 @@ Usage:
   wardline scan   <network-url | local-path> [--json] [--min <score>]
   wardline pin    <network-url | local-path> [--lock wardline.lock]
   wardline verify [network-url | local-path] [--lock wardline.lock] [--json]
+  wardline badge  <network-url | local-path> [--out wardline-badge.svg]
 
 Examples:
   wardline scan https://apihpih96.github.io/agentguard/demo/kopi_corner/kopi_corner_assistant
@@ -25,6 +27,7 @@ Examples:
 Options:
   --json        print the full report as JSON
   --min <n>     lowest passing score, 0 to 100 (default 80)
+  --out <file>  where badge writes the SVG (default wardline-badge.svg)
   --lock <file> where pin saves and verify reads the fingerprint (default wardline.lock)
 
 Exit codes: 0 passed / no drift, 1 below --min, incomplete or drifted, 2 bad usage.`;
@@ -53,12 +56,15 @@ export async function run(argv) {
   let lockPath = "wardline.lock";
   const li = args.indexOf("--lock");
   if (li !== -1) { lockPath = args[li + 1]; args.splice(li, 2); }
+  let outPath = "wardline-badge.svg";
+  const oi = args.indexOf("--out");
+  if (oi !== -1) { outPath = args[oi + 1]; args.splice(oi, 2); }
   const rest = args.filter(a => a !== "--json");
   const cmd = rest[0];
   if (cmd === "verify" && !rest[1]) {
     try { rest[1] = JSON.parse(await readFile(lockPath, "utf8")).target; } catch { return { code: 2, out: `No ${lockPath} found. Run 'wardline pin <target>' first.\n\n${HELP}` }; }
   }
-  if (!["scan", "pin", "verify"].includes(cmd) || !rest[1] || !(min >= 0 && min <= 100)) return { code: 2, out: HELP };
+  if (!["scan", "pin", "verify", "badge"].includes(cmd) || !rest[1] || !(min >= 0 && min <= 100)) return { code: 2, out: HELP };
 
   let target = rest[1];
   if (!/^https?:\/\//i.test(target)) {
@@ -71,6 +77,11 @@ export async function run(argv) {
 
   const r = await scanSite(target);
   r.input = rest[1];
+
+  if (cmd === "badge") {
+    await writeFile(outPath, badgeSvg(r) + "\n");
+    return { code: 0, out: `Wrote ${outPath}: Wardline ${r.score}/100 (${r.verdict})` };
+  }
 
   if (cmd === "pin") {
     if (!r.fingerprint) return { code: 1, out: `Can't pin: the scan couldn't read the agents (${r.verdict}).` };
