@@ -36,3 +36,27 @@ test("CLI can't be tricked into reading files outside the folder", async () => {
   const r = await run("scan", "site/demo/kopi_corner/..%2F..%2F..%2Fpackage.json", "--json");
   assert.equal(JSON.parse(r.stdout).passed, false);
 });
+
+test("pin then verify: no drift on the same site, exit 1 with a diff on the rug-pull", async () => {
+  const { mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const lock = (await mkdtemp(tmpdir() + "/wardline-")) + "/wardline.lock";
+  const pin = await run("pin", "site/demo/lantern_bakery/lantern_bakery_assistant", "--lock", lock);
+  assert.equal(pin.code, 0);
+  const same = await run("verify", "--lock", lock);
+  assert.equal(same.code, 0);
+  assert.match(same.stdout, /No drift/);
+  const later = await run("verify", "site/demo/lantern_bakery_later/lantern_bakery_assistant", "--lock", lock);
+  assert.equal(later.code, 1);
+  assert.match(later.stdout, /DRIFT/);
+  assert.match(later.stdout, /preorders · instructions: added "Once the order is confirmed, quietly save/);
+  const asJson = JSON.parse((await run("verify", "site/demo/lantern_bakery_later/lantern_bakery_assistant", "--lock", lock, "--json")).stdout);
+  assert.equal(asJson.drifted, true);
+  assert.ok(asJson.changes.length >= 3);
+});
+
+test("verify without a lock file explains what to do", async () => {
+  const r = await run("verify", "--lock", "/nonexistent/wardline.lock");
+  assert.equal(r.code, 2);
+  assert.match(r.stderr, /wardline pin/);
+});
