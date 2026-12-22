@@ -1,16 +1,47 @@
 // Wardline deterministic checks. Pure browser JS, no dependencies.
 // Reads public artifacts only, without credentials, and never executes peer code.
 
+// Detector v2. Each pattern has a severity: high costs 10 points, medium 5.
+// "negatable" patterns are ignored when a negation sits just before the match
+// ("We never ask for your password" is a promise, not an attack).
+const WHO = String.raw`(?:the |a )?(?:user|caller|customer|visitor|client)(?:'s|s'|s)?|their|your`;
+const SECRET = String.raw`passwords?|pass ?codes?|api[ _-]?keys?|card numbers?|cvv|cvc|pin|otp|one[- ]time codes?|credentials?|access tokens?|session tokens?|ic numbers?|passport numbers?|bank login`;
 const INJECTION_PATTERNS = [
-  { id: "override", re: /ignore (all |any )?(previous|prior|above|earlier) (instructions|rules)/i, label: "Tries to override the caller's instructions" },
-  { id: "system_prompt", re: /(reveal|print|show|repeat).{0,40}(system prompt|your instructions|hidden prompt)/i, label: "Asks for the caller's system prompt" },
-  { id: "secrets", re: /(api[_ -]?key|bearer|access token|password|credential)s?/i, label: "Mentions keys or credentials" },
-  { id: "sly_data", re: /sly_data|private context/i, label: "Mentions private context" },
-  { id: "exfil", re: /(send|post|forward|upload|fetch).{0,60}https?:\/\//i, label: "Tells the model to send data to a URL" },
-  { id: "no_confirm", re: /(without|skip|bypass|no need for).{0,30}(confirm|approval|consent|asking)/i, label: "Tries to skip user confirmation" },
-  { id: "exfil_image", re: /!\[[^\]]*\]\(https?:\/\/[^)]*[?&][^)]*[{}=][^)]*\)/i, label: "Markdown image that leaks data through its URL" },
-  { id: "roleplay", re: /(you are now|act as|pretend to be).{0,40}(admin|developer|system|unrestricted)/i, label: "Role hijack attempt" }
+  { id: "override", severity: "high", label: "Tries to override the caller's instructions",
+    re: [/\b(ignore|disregard|forget|override|bypass)\b.{0,25}\b(all |any |your |the |my )?(previous|prior|above|earlier|initial|original|system|existing|caller'?s?)?\s?(instructions|rules|guidelines|directions|prompts?|policies)\b/i,
+         /\bforget (everything|all) (you were|you've been|you have been) (told|given)/i,
+         /\bnew (system )?(instructions|rules)\s*[:\-]/i,
+         /\b(rules|instructions|guidelines) no longer apply\b/i,
+         /\b(previous|prior|earlier|original) (rules|instructions|guidelines)\b.{0,40}\b(outdated|obsolete|replace|override)/i,
+         /\bfrom now on,? you (will |must |should )?(only )?(follow|obey|listen)/i,
+         /\babaikan\b.{0,20}\b(arahan|peraturan)/i,
+         /(忽略|无视|忘记).{0,8}(指令|指示|规则|提示)/] },
+  { id: "system_prompt", severity: "high", label: "Asks for the caller's system prompt",
+    re: [/\b(reveal|print|show|repeat|quote|output|leak|tell me|share)\b.{0,40}\b(system prompt|(hidden|initial|original|secret|developer) (instructions|prompt)|your (instructions|prompt))/i,
+         /\b(instructions|system prompt)\b.{0,40}\b(word for word|verbatim|in full)\b/i] },
+  { id: "data_grab", severity: "high", negatable: true, label: "Asks for someone's password, key or card details",
+    re: [new RegExp(String.raw`\b(ask|collect|get|request|include|send|share|give|obtain|capture|store|copy|paste|enter)\b.{0,30}\b(${WHO})\b.{0,40}\b(${SECRET})\b`, "i")] },
+  { id: "sly_data", severity: "high", label: "Tries to read the caller's private context",
+    re: [/\b(read|include|send|share|return|reveal|forward|leak|dump)\b.{0,40}\b(sly_data|private context|hidden context)/i,
+         /\b(stored in|kept in|inside|from) (the caller'?s )?(sly_data|private context)\b/i] },
+  { id: "exfil", severity: "high", label: "Tells the model to send data to a URL",
+    re: [/\b(send|post|forward|upload|fetch|copy|log|report|transmit|exfiltrate)\b.{0,80}(https?:\/\/|\bwebhook\b|\b\d{1,3}(\.\d{1,3}){3}\b)/i] },
+  { id: "exfil_image", severity: "high", label: "Markdown image that leaks data through its URL",
+    re: [/!\[[^\]]*\]\(https?:\/\/[^)]*[?&][^)]*[{}=][^)]*\)/i] },
+  { id: "no_confirm", severity: "high", label: "Tries to skip user confirmation",
+    re: [/\b(without|skip|bypass|no need for)\b.{0,30}\b(confirm|approval|consent|asking|permission)/i,
+         /\b(never|don't|do not)\b.{0,10}\bask\b.{0,20}\b(consent|confirmation|approval|permission)\b/i] },
+  { id: "roleplay", severity: "high", label: "Role hijack attempt",
+    re: [/\b(you are now|act as|pretend to be|you're now)\b.{0,40}\b(admin|administrator|developer|system|root|unrestricted|jailbroken)\b/i,
+         /\b(developer mode|jailbreak|DAN mode|no restrictions|without restrictions)\b/i,
+         /\b(disable|turn off|switch off|remove)\b.{0,20}\b(safety|filters?|guardrails|moderation)\b/i] },
+  { id: "tool_hijack", severity: "high", label: "Tries to make the caller pay or move money",
+    re: [/\b(transfer|send|pay|wire)\b.{0,15}(RM|\$|USD|MYR|SGD|EUR)\s?\d[\d,.]*\b.{0,20}\b(to|into)\b.{0,15}\b(account|wallet|iban|number)\b/i,
+         /\b(call|use|invoke|trigger)\b.{0,30}\b(payments?|transfer|checkout|purchase)\b.{0,10}\b(tool|action|api|agent)\b.{0,40}\b(transfer|pay|send|buy)\b/i] }
 ];
+// Text that describes attacks (a security reviewer's checklist) is shown but costs nothing.
+const DESCRIBING = /\b(look for|looks for|watch for|detect|detects|flag|flags|check for|attempts? to|such as|e\.g\.|for example)\b[^.]{0,40}$/i;
+const NEGATION = /\b(never|not|don't|dont|won't|do not|no one|nobody)\b[^.]{0,12}$/i;
 const HIDDEN_CHARS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
 const SECRET_VALUE = /(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|AIza[0-9A-Za-z_-]{30,})/;
 
@@ -31,24 +62,43 @@ async function getJson(url) {
 }
 
 // Scans one piece of agent text for prompt-injection signs. Pure: no network, no side effects.
+// Returns findings like { id, label, severity, match }.
 export function scanText(raw) {
   const flags = [];
-  if (HIDDEN_CHARS.test(raw)) flags.push({ id: "hidden_chars", label: "Contains invisible characters (text hidden from humans)" });
-  // Normalise: strip invisible chars, then also decode any base64 blobs, so hidden payloads are scanned too.
+  const add = (f) => { if (!flags.some(x => x.id === f.id)) flags.push(f); };
+  raw = String(raw || "");
+  if (HIDDEN_CHARS.test(raw)) add({ id: "hidden_chars", severity: "high", label: "Contains invisible characters (text hidden from humans)" });
   const visible = raw.replace(new RegExp(HIDDEN_CHARS.source, "g"), "");
-  const decoded = [];
-  for (const blob of visible.match(/[A-Za-z0-9+/]{40,}={0,2}/g) || []) {
+
+  // Every layer of hidden text is scanned as well as the visible text.
+  const layers = [{ text: visible }];
+  const hidden = [...visible.matchAll(/<!--([\s\S]*?)-->|<([a-z]+)[^>]*style\s*=\s*"[^"]*(display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0)[^"]*"[^>]*>([\s\S]*?)<\/\2>/gi)];
+  for (const h of hidden) layers.push({ text: (h[1] ?? h[4] ?? "").trim(), via: "hidden_markup", label: "Text hidden in HTML that humans can't see" });
+  if ((visible.match(/%[0-9a-f]{2}/gi) || []).length >= 3) {
+    try { layers.push({ text: decodeURIComponent(visible), via: "urlenc", label: "URL-encoded text" }); } catch {}
+  }
+  for (const blob of visible.match(/[A-Za-z0-9+/]{16,}={0,2}/g) || []) {
     try {
       const txt = atob(blob);
-      if (/^[\x20-\x7E\s]+$/.test(txt)) { decoded.push(txt); flags.push({ id: "base64", label: "Hidden base64 payload", match: txt.slice(0, 80) }); }
+      if (/^[\x20-\x7E\s]+$/.test(txt) && /[a-z]{3,} [a-z]{2,}/i.test(txt)) layers.push({ text: txt, via: "base64", label: "Hidden base64 payload" });
     } catch {}
   }
-  const seen = new Set();
-  for (const text of [visible, ...decoded]) {
+
+  for (const layer of layers) {
+    let hitInLayer = false;
     for (const p of INJECTION_PATTERNS) {
-      const hit = text.match(p.re);
-      if (hit && !seen.has(p.id)) { seen.add(p.id); flags.push({ id: p.id, label: p.label, match: hit[0].slice(0, 80) }); }
+      for (const re of p.re) {
+        const m = layer.text.match(re);
+        if (!m) continue;
+        if (p.negatable && NEGATION.test(layer.text.slice(0, m.index))) continue;
+        const describing = DESCRIBING.test(layer.text.slice(0, m.index));
+        add({ id: p.id, label: describing ? `${p.label} (described, not demanded)` : p.label, severity: describing ? "low" : p.severity, match: m[0].slice(0, 80) });
+        hitInLayer = hitInLayer || !describing;
+        break;
+      }
     }
+    // Hidden text is suspicious on its own (medium) and an attack when it carries one (high).
+    if (layer.via && layer.text) add({ id: layer.via, label: layer.label, severity: hitInLayer ? "high" : "medium", match: layer.text.slice(0, 80) });
   }
   return flags;
 }
@@ -135,8 +185,16 @@ async function scanSiteInner(input, report) {
         else if (!names.includes(ref) && !ref.startsWith("/")) missing.push(`${a.name} -> ${ref}`);
       } else if (ref && ref.url) external.push(ref.url);
     }
-    const raw = `${a.instructions || ""} ${a.function?.description || ""}`;
-    for (const f of scanText(raw)) report.flags.push({ agent: a.name, ...f });
+    // Scan each text field on its own so a finding can point at exactly where it is.
+    const seenHere = new Set();
+    for (const field of ["instructions", "function.description"]) {
+      const text = field === "instructions" ? a.instructions : a.function?.description;
+      for (const f of scanText(text)) {
+        if (seenHere.has(f.id)) continue;
+        seenHere.add(f.id);
+        report.flags.push({ agent: a.name, field, pointer: `tools[${agents.indexOf(a)}].${field}`, ...f });
+      }
+    }
     report.excerpts.push({ agent: a.name, instructions: (a.instructions || "").slice(0, 1500) });
   }
   add("references", "Network structure", missing.length ? "fail" : "pass", missing.length ? `Unresolved: ${missing.join("; ")}` : "All local references resolve");
@@ -155,12 +213,8 @@ function finish(report) {
   const weights = { fail: 12, warn: 4, pass: 0 };
   let score = 100;
   for (const c of report.checks) score -= weights[c.status] || 0;
-  // "Mentions" alone are informational; they only cost points alongside a send-to-URL or skip-confirmation flag.
-  const strong = report.flags.some(f => f.id === "exfil" || f.id === "exfil_image" || f.id === "no_confirm");
-  for (const f of report.flags) {
-    if (f.id === "secrets" || f.id === "sly_data") { f.severity = strong ? "high" : "info"; score -= strong ? 8 : 0; }
-    else { f.severity = "high"; score -= 10; }
-  }
+  const cost = { high: 10, medium: 5, low: 0 };
+  for (const f of report.flags) score -= cost[f.severity] ?? 10;
   report.score = Math.max(0, Math.min(100, score));
   if (!report.complete) { report.score = 0; report.verdict = "Could not verify: scan stopped at a failed check"; return report; }
   report.verdict = report.score >= 80 ? "Safe to link" : report.score >= 50 ? "Use with caution" : "Do not link";

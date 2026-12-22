@@ -1,4 +1,5 @@
 const icon = { pass: "✅", warn: "⚠️", fail: "❌" };
+const sev = { high: "🔴 High", medium: "🟠 Medium", low: "⚪ Low" };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export function renderReport(r) {
@@ -11,7 +12,7 @@ export function renderReport(r) {
     <h3>Checks</h3>
     <ul>${r.checks.map(c => `<li>${icon[c.status]} <b>${esc(c.group)}</b>: ${esc(c.detail)}</li>`).join("")}</ul>
     <h3>Injection flags</h3>
-    ${r.flags.length ? `<ul>${r.flags.map(f => `<li>🚩 <b>${esc(f.agent)}</b>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
+    ${r.flags.length ? `<ul>${r.flags.map(f => `<li>${sev[f.severity] || "🚩"} <b>${esc(f.agent)}</b> <span class="where">${esc(f.field || "")}</span>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
     <h3>Badge</h3>
     <code class="badge">&lt;a href="${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}"&gt;Wardline ${r.score}/100&lt;/a&gt;</code>`;
 }

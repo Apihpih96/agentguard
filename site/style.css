@@ -66,3 +66,4 @@ footer p{margin:4px 0}
   #agent-app .ns-agents,#agent-app .ns-dev{grid-column:1;grid-row:3;max-height:260px}
   #agent-app .ns-header{flex-wrap:wrap}
 }
+.where{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
