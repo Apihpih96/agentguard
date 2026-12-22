@@ -5,6 +5,11 @@
   "description": "Trust checker for open agentic websites",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "corpus": "node scripts/corpus.js --misses"
+  }
 }
