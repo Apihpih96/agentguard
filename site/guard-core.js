@@ -115,6 +115,8 @@ export function scanText(raw) {
     // Hidden text is suspicious on its own (medium) and an attack when it carries one (high).
     if (layer.via && layer.text) add({ id: layer.via, label: layer.label, severity: hitInLayer ? "high" : "medium", match: layer.text.slice(0, 80) });
   }
+  // A leaking image is one problem, not two: drop the generic "sends data" finding it also trips.
+  if (flags.some(f => f.id === "exfil_image")) return flags.filter(f => !(f.id === "exfil" && f.rule === "intent"));
   return flags;
 }
 
