@@ -20,7 +20,7 @@ Starting point for Checkpoint x Lineage: [`7f8d50d`](https://github.com/Apihpih9
 - Run them yourself: `npm test` (Node 20+, no installs needed).
 
 **Known issues**
-- **The live site hasn't updated yet.** GitHub isn't starting any automated jobs on this account right now because of an account billing lock, so the deploy and the test runs are waiting. The live site still shows the old pizza button until that's cleared. The tests pass locally (8/8).
+- **Automatic test runs are paused.** GitHub isn't starting automated jobs on this account (a billing lock), so the site now publishes from a `gh-pages` branch instead, and the tests are run by hand with `npm test` (8/8 pass). The live site is up to date.
 - Late start: nothing was committed on Monday or Tuesday, so today covers both days' plan ([`5ae1e26`](https://github.com/Apihpih96/agentguard/commit/5ae1e26faaced37e22e31e4f6d1cd0c8ddee26b9)).
 
 **Next:** a labelled set of clean and malicious agent files, then fewer false alarms (any mention of "password" is flagged today) and better detection.
