@@ -10,6 +10,7 @@ test("CLI fails the evil demo with exit code 1", async () => {
   assert.equal(r.code, 1);
   assert.match(r.stdout, /Wardline 0\/100 · Do not link/);
   assert.match(r.stdout, /\[HIGH\] menu_board · function\.description/);
+  assert.match(r.stdout, /What to fix first:\n  1\. Manifest appears to contain a live API key/);
 });
 
 test("CLI passes the good demo with exit code 0", async () => {

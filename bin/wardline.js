@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { scanSite } from "../site/guard-core.js";
 import { diffSnapshots } from "../site/drift.js";
 import { badgeSvg } from "../site/badge.js";
+import { explainReport } from "../site/explain.js";
 
 const HELP = `Wardline: check an agentic website before your agent links to it.
 
@@ -114,6 +115,11 @@ export async function run(argv) {
   if (r.flags.length) {
     lines.push("", "Injection findings:");
     for (const f of r.flags) lines.push(`  [${(f.severity || "high").toUpperCase()}] ${f.agent} · ${f.field}: ${f.label}${f.match ? ` "${f.match}"` : ""}`);
+  }
+  const review = explainReport(r);
+  if (review.top.length) {
+    lines.push("", "What to fix first:");
+    review.top.forEach((i, n) => lines.push(`  ${n + 1}. ${i.issue} (${i.where})`, `     Fix: ${i.fix}`));
   }
   lines.push("", passed ? `PASS (score ${r.score} ≥ ${min})` : `FAIL (${r.complete ? `score ${r.score} < ${min}` : "scan incomplete"})`);
   return { code: passed ? 0 : 1, out: lines.join("\n") };

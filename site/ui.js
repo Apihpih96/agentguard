@@ -1,5 +1,6 @@
 import { diffSnapshots } from "./drift.js";
 import { badgeSvg } from "./badge.js";
+import { explainReport } from "./explain.js";
 
 const icon = { pass: "✅", warn: "⚠️", fail: "❌" };
 const sev = { high: "🔴 High", medium: "🟠 Medium", low: "⚪ Low" };
@@ -46,6 +47,13 @@ function driftBlock(r) {
   return `<div class="drift"><button type="button" class="pin-btn" data-pin>📌 Pin this version</button> <span class="muted">Wardline will warn you if these agents change later.</span></div>`;
 }
 
+function fixBlock(r) {
+  const e = explainReport(r);
+  if (!e.top.length) return `<p class="muted">${esc(e.summary)}</p>`;
+  return `<h3>What to fix</h3><p class="muted">${esc(e.summary)}</p>
+    <ol class="fixes">${e.top.map(i => `<li><b>${esc(i.issue)}</b> <span class="where">${esc(i.where)}</span><br>${esc(i.why)}<br><span class="fix">Fix: ${esc(i.fix)}</span></li>`).join("")}</ol>`;
+}
+
 export function renderReport(r) {
   const el = document.querySelector("#report");
   if (!el) return;
@@ -56,6 +64,7 @@ export function renderReport(r) {
     <div class="score ${cls}"><span>${r.score}</span><small>/100</small></div>
     <p class="verdict">${esc(r.verdict)}${r.network ? ` · ${esc(r.network)}` : ""}</p>
     ${driftBlock(r)}
+    ${fixBlock(r)}
     <h3>Checks</h3>
     <ul>${r.checks.map(c => `<li>${icon[c.status]} <b>${esc(c.group)}</b>: ${esc(c.detail)}</li>`).join("")}</ul>
     <h3>Injection flags</h3>
