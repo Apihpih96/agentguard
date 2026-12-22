@@ -11,5 +11,13 @@
   "scripts": {
     "test": "node --test",
     "corpus": "node scripts/corpus.js --misses"
-  }
+  },
+  "bin": {
+    "wardline": "bin/wardline.js"
+  },
+  "files": [
+    "bin",
+    "site/guard-core.js",
+    "site/intent.js"
+  ]
 }
