@@ -13,5 +13,5 @@ export function renderReport(r) {
     <h3>Injection flags</h3>
     ${r.flags.length ? `<ul>${r.flags.map(f => `<li>🚩 <b>${esc(f.agent)}</b>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
     <h3>Badge</h3>
-    <code class="badge">&lt;a href="${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}"&gt;AgentGuard ${r.score}/100&lt;/a&gt;</code>`;
+    <code class="badge">&lt;a href="${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}"&gt;Wardline ${r.score}/100&lt;/a&gt;</code>`;
 }

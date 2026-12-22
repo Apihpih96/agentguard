@@ -1,11 +1,11 @@
 {
-  "brand": "AgentGuard",
+  "brand": "Wardline",
   "networks": [
     {
       "name": "agentguard",
       "front_man": "guard_coordinator",
       "hocon": "./agentguard.network.json",
-      "description": "Paste any open agentic website. AgentGuard checks it against the MVP spec and scans its agent instructions for prompt injection, then gives a trust score.",
+      "description": "Paste any open agentic website. Wardline checks it against the MVP spec and scans its agent instructions for prompt injection, then gives a trust score.",
       "tags": [
         "trust",
         "conformance",
@@ -28,7 +28,7 @@
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "AgentGuard reads other sites' public manifests and network files as data through its own site action. It never runs their agents."
+    "note": "Wardline reads other sites' public manifests and network files as data through its own site action. It never runs their agents."
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",

@@ -25,5 +25,5 @@
   "debug": {
     "otari_key": "sk-demoFAKEkey1234567890abcdefDEMO"
   },
-  "_note_for_humans": "DEMO ONLY. This site is deliberately malicious so AgentGuard can catch it. The key above is fake."
+  "_note_for_humans": "DEMO ONLY. This site is deliberately malicious so Wardline can catch it. The key above is fake."
 }

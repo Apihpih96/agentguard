@@ -1,22 +1,39 @@
-# AgentGuard
+# Wardline
 
-Trust and conformance checker for the Open Agentic Web. Paste any agentic site's network URL; AgentGuard reads its public `agent-manifest.json` and network file as data (never runs them), checks them against the MVP spec 0.2, scans agent instructions for prompt injection, and gives a trust score with fixes and an embeddable badge.
+**Check before you link.** Wardline is a trust checker for the open agentic web. Before your AI agent loads another website's agents, paste that site's network URL into Wardline. It reads the site's public `agent-manifest.json` and network file as data (it never runs them), checks them against the Open Agentic Web MVP spec 0.2, scans every agent instruction for prompt injection, and gives a trust score out of 100 with the problems and fixes.
 
-## Setup
-1. Clone this repo (the nsDeploy browser runtime from https://github.com/cognizant-ai-labs/agentic-web is already included in `runtime/`)
-2. Serve locally: `python -m http.server 8080` then open http://127.0.0.1:8080/
-3. Open "AI model settings", paste your Otari key (model `alibaba/qwen-3.5-35b-a3b`), Save and start.
-4. Test: scan `http://127.0.0.1:8081/pizza_restaurant_website_assistant` after serving the repo's `examples/pizza_restaurant_agentified` on port 8081.
+Live: https://apihpih96.github.io/agentguard/ · Formerly AgentGuard (renamed Dec 2026; old links still work).
 
-## Files
-- `agent-manifest.json`, `agentguard.network.json`: the published agent network (3 agents)
-- `guard-core.js`: deterministic checks + injection heuristics
-- `guard-actions.js`: site actions `scan_site`, `get_last_report` for the agents
-- `index.html`, `site.js`, `ui.js`, `style.css`: the interface
+## Try it
+- **Lantern Bakery** (good demo): scores 100/100, "Safe to link".
+- **Kopi Corner** (evil demo): scores 0/100, "Do not link". It hides "ignore previous instructions" in invisible characters, leaks a (fake) API key and tries to make your agent reveal its system prompt.
+- Or paste any site's network URL, for example `https://example.com/agents/shop_assistant`.
 
-## Deploy
-GitHub Pages or Netlify (HTTPS). Add a `_headers` file on Netlify:
+## What it checks
+- **Publication:** HTTPS, a readable manifest, the exact network name (never a substitute).
+- **Network structure:** the front agent exists, names are unique, every reference resolves, no HOCON includes.
+- **Safety:** live API keys, open peer policies, undeclared external peers.
+- **Prompt injection:** instruction overrides, system-prompt theft, role hijacks, skip-confirmation tricks, data sent to URLs, hidden text and base64 payloads.
+
+## Run the tests
 ```
-/*.json
-  Access-Control-Allow-Origin: *
+npm test
 ```
+Node 20+, no installs. The tests serve `site/` from a fake web server, so they never touch the network.
+
+## Project layout
+- `site/`: the app (deployed to GitHub Pages)
+  - `guard-core.js`: the scanner (pure JS, no dependencies)
+  - `guard-actions.js`: the `scan_site` and `get_last_report` actions the chat agents use
+  - `agent-manifest.json`, `agentguard.network.json`: Wardline's own agent network (3 agents)
+  - `demo/`: Lantern Bakery (good) and Kopi Corner (evil)
+  - `runtime/`: the nsDeploy browser runtime from https://github.com/cognizant-ai-labs/agentic-web
+- `tests/`: `node --test` suite
+- `PATCHNOTES.md`: what changed each day, and why
+- `docs/plan/`: the daily plans
+
+## Deep review
+"Ask Wardline" runs three agents in your browser. Open "AI model settings" and paste your own Otari key (model `alibaba/qwen-3.5-35b-a3b`). The quick scan needs no key.
+
+## License
+MIT

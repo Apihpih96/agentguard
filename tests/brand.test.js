@@ -9,7 +9,7 @@ test("the app is called Wardline everywhere people see it", async () => {
   assert.match(html, /<title>Wardline/);
   assert.match(html, /logo\.svg/);
   for (const f of ["site/index.html", "site/ui.js", "site/site.js", "README.md"]) {
-    assert.doesNotMatch(await read(f), /AgentGuard(?! \(the old name\))/, `${f} still says AgentGuard`);
+    assert.doesNotMatch(await read(f), /(?<![Ff]ormerly )AgentGuard/, `${f} still says AgentGuard`);
   }
   assert.equal(JSON.parse(await read("site/agent-manifest.json")).brand, "Wardline");
 });

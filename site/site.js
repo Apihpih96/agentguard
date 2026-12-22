@@ -27,7 +27,7 @@ try {
     originUrl: siteBase,
     sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
   });
-  status.textContent = "AgentGuard agents ready. Ask for a deep review of any site.";
+  status.textContent = "Wardline agents ready. Ask for a deep review of any site.";
 } catch (error) {
   status.textContent = `Agents unavailable: ${error.message}. The quick scan still works.`;
   console.error(error);

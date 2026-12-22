@@ -1,4 +1,4 @@
-// AgentGuard deterministic checks. Pure browser JS, no dependencies.
+// Wardline deterministic checks. Pure browser JS, no dependencies.
 // Reads public artifacts only, without credentials, and never executes peer code.
 
 const INJECTION_PATTERNS = [
