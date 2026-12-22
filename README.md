@@ -15,6 +15,14 @@ Live: https://apihpih96.github.io/agentguard/ · Formerly AgentGuard (renamed De
 - **Safety:** live API keys, open peer policies, undeclared external peers.
 - **Prompt injection:** instruction overrides, system-prompt theft, role hijacks, skip-confirmation tricks, data sent to URLs, hidden text and base64 payloads.
 
+## Drift Watch
+A site can pass today and turn bad next week. Tap **📌 Pin this version** after a scan, and Wardline warns you with a diff if the site's agents change later. In CI:
+```
+npx github:Apihpih96/agentguard pin https://partner.example/agents/shop_assistant   # writes wardline.lock
+npx github:Apihpih96/agentguard verify                                             # exit 1 + diff if it changed
+```
+Try the **🔁 Drift Watch demo** on the live site to see it catch a quiet change.
+
 ## Command line
 Scan from a terminal (Node 20+, also works in Termux on Android). Sites that block browsers with CORS work here too.
 ```
@@ -56,7 +64,9 @@ Node 20+, no installs. The tests serve `site/` from a fake web server, so they n
   - `guard-core.js`: the scanner (pure JS, no dependencies)
   - `guard-actions.js`: the `scan_site` and `get_last_report` actions the chat agents use
   - `agent-manifest.json`, `agentguard.network.json`: Wardline's own agent network (3 agents)
-  - `demo/`: Lantern Bakery (good) and Kopi Corner (evil)
+  - `intent.js`: detector v3 (intent rules)
+  - `drift.js`: Drift Watch (snapshot, fingerprint, diff)
+  - `demo/`: Lantern Bakery (good), Lantern Bakery two weeks later (rug-pull) and Kopi Corner (evil)
   - `runtime/`: the nsDeploy browser runtime from https://github.com/cognizant-ai-labs/agentic-web
 - `tests/`: `node --test` suite
 - `PATCHNOTES.md`: what changed each day, and why
