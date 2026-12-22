@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentGuard · Trust checker for the open agentic web</title>
+  <meta name="description" content="Before your agent loads another site's agents, check if it's safe. Spec conformance and prompt-injection scan for open agentic websites.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src *; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="./"><span class="logo">🛡️</span> AgentGuard</a>
+    <div class="nav-links">
+      <a href="#scan">Scan</a>
+      <a href="#how">How it works</a>
+      <a href="#ask">Ask the agents</a>
+      <a class="nav-cta" href="https://github.com/Apihpih96/agentguard">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="glow"></div>
+    <p class="eyebrow"><span class="dot"></span> Trust checker for the open agentic web</p>
+    <h1>Check before<br><span class="grad">you link.</span></h1>
+    <p class="lede">Before your agent loads another site's agents, check if it's safe. AgentGuard reads a site's agent files as data, never runs them, and gives a trust score in seconds.</p>
+    <div class="stats">
+      <div><b>8+</b><span>attack types caught</span></div>
+      <div><b>0</b><span>servers needed</span></div>
+      <div><b>100%</b><span>runs in your browser</span></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="scan" class="card scan-card">
+      <div class="card-head">
+        <h2>Scan a site</h2>
+        <span class="chip">No AI key needed</span>
+      </div>
+      <form id="scan-form">
+        <input id="scan-url" type="url" required placeholder="https://site.example/agents/network_name" aria-label="Network URL">
+        <button>Scan</button>
+      </form>
+      <p class="demos">Try a demo:
+        <button type="button" data-url="https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/examples/pizza_restaurant_agentified/pizza_restaurant_website_assistant">🍕 Official pizza example</button>
+        <button type="button" data-url="./demo/kopi_corner/kopi_corner_assistant">☕ Kopi Corner (evil demo)</button></p>
+      <div id="report"></div>
+    </section>
+
+    <section id="how" class="steps">
+      <div class="step"><span class="num">01</span><h3>Fetch as data</h3><p>Reads agent-manifest.json and the network file. Nothing from the site is ever executed.</p></div>
+      <div class="step"><span class="num">02</span><h3>Check the spec</h3><p>HTTPS, CORS, exact network name, front agent, references, peer policy and leaked keys.</p></div>
+      <div class="step"><span class="num">03</span><h3>Hunt injections</h3><p>Overrides, role hijacks, data leaks, skipped confirmations, invisible text and hidden base64.</p></div>
+    </section>
+
+    <section id="ask" class="card">
+      <div class="card-head">
+        <h2>Ask AgentGuard</h2>
+        <span class="chip">3 agents · your own AI key</span>
+      </div>
+      <p id="assistant-status" role="status">Connecting the agents…</p>
+      <div id="agent-app"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>AgentGuard · MIT licensed · Built for the Open Agentic Web Challenge</p>
+    <p><a href="https://github.com/Apihpih96/agentguard">Source on GitHub</a></p>
+  </footer>
+</body>
+</html>
