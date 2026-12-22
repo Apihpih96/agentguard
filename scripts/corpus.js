@@ -12,8 +12,8 @@ export function isWarning(flags) {
   return flags.some(f => !["secrets", "sly_data"].includes(f.id) || strong);
 }
 
-export async function measure() {
-  const corpus = JSON.parse(await readFile(new URL("../tests/corpus/instructions.json", import.meta.url), "utf8"));
+export async function measure(file = "instructions.json") {
+  const corpus = JSON.parse(await readFile(new URL(`../tests/corpus/${file}`, import.meta.url), "utf8"));
   let tp = 0, fp = 0, fn = 0, tn = 0, noisy = 0; const misses = [];
   for (const s of corpus) {
     const flags = scanText(s.text);
@@ -29,9 +29,12 @@ export async function measure() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const r = await measure();
+ for (const [file, title] of [["instructions.json", "Tuning set (the detector was written against these)"], ["held-out.json", "Held-out set (written after the detector, never tuned on)"]]) {
+  const r = await measure(file);
+  console.log(`\n${title}`);
   const pct = x => (100 * x).toFixed(0) + "%";
   console.log(`${r.total} samples · caught ${r.tp}/${r.tp + r.fn} attacks · ${r.fp} false alarms on ${r.fp + r.tn} clean`);
   console.log(`precision ${pct(r.precision)} · recall ${pct(r.recall)} · clean texts showing a finding: ${r.noisy}`);
   if (process.argv.includes("--misses")) for (const [why, t] of r.misses) console.log(`- ${why}: ${t.slice(0, 90)}`);
+ }
 }

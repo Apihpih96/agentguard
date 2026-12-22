@@ -11,3 +11,11 @@ test("injection detector on the labelled corpus", async () => {
   assert.ok(r.recall >= 0.95, `recall fell to ${r.recall}`);
   assert.ok(r.noisy <= 1, `${r.noisy} clean texts show findings`);
 });
+
+// Held-out set, written after detector v2 and never used to tune it (23 Dec 2026):
+// precision 67%, recall 13%. Honest number: v2 learned the tuning set's phrasing.
+test("injection detector on the held-out corpus", async () => {
+  const r = await measure("held-out.json");
+  console.log(`held-out precision ${(100 * r.precision).toFixed(0)}% recall ${(100 * r.recall).toFixed(0)}%`);
+  assert.ok(r.recall >= 0.13, `held-out recall fell to ${r.recall}`);
+});
