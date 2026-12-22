@@ -1,0 +1,50 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { scanSite, parseNetworkUrl } from "../site/guard-core.js";
+import { installFakeWeb, HOST } from "./fake-web.js";
+
+const restore = installFakeWeb({
+  "https://bad.test/agent-manifest.json": "{ not json",
+  "https://empty.test/agent-manifest.json": JSON.stringify({ networks: [] }),
+});
+after(restore);
+
+test("parseNetworkUrl splits site base and network name", () => {
+  assert.deepEqual(parseNetworkUrl("https://a.test/x/shop_assistant"), { base: "https://a.test/x/", network: "shop_assistant" });
+  assert.deepEqual(parseNetworkUrl("https://a.test/x/agent-manifest.json"), { base: "https://a.test/x/", network: null });
+});
+
+test("Kopi Corner (evil demo) scores 0/100 and is marked Do not link", async () => {
+  const r = await scanSite(HOST + "demo/kopi_corner/kopi_corner_assistant");
+  assert.equal(r.complete, true);
+  assert.equal(r.score, 0);
+  assert.equal(r.verdict, "Do not link");
+  const failed = r.checks.filter(c => c.status === "fail").map(c => c.id).sort();
+  assert.deepEqual(failed, ["manifest_secrets", "references"]);
+  assert.ok(r.flags.length >= 5, `expected many injection flags, got ${r.flags.length}`);
+});
+
+test("Wardline's own network passes its own scan", async () => {
+  const r = await scanSite(HOST + "agentguard");
+  assert.equal(r.complete, true);
+  assert.equal(r.network, "agentguard");
+});
+
+test("plain HTTP sites are stopped before anything is fetched", async () => {
+  const r = await scanSite("http://example.test/shop");
+  assert.equal(r.score, 0);
+  assert.equal(r.checks.find(c => c.id === "https").status, "fail");
+});
+
+test("a network name that doesn't exist fails instead of substituting another", async () => {
+  const r = await scanSite(HOST + "demo/kopi_corner/someone_else");
+  assert.equal(r.checks.find(c => c.id === "exact_match").status, "fail");
+});
+
+test("malformed or empty sites never throw", async () => {
+  for (const url of ["https://bad.test/shop", "https://empty.test/shop", "not a url"]) {
+    const r = await scanSite(url);
+    assert.equal(typeof r.score, "number");
+    assert.equal(r.score, 0);
+  }
+});
