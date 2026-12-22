@@ -21,3 +21,13 @@ test("the known-good demo scores 80+ and is Safe to link", async () => {
   assert.ok(r.score >= 80, `score ${r.score}: ${JSON.stringify(r.checks.filter(c => c.status !== "pass"))} ${JSON.stringify(r.flags)}`);
   assert.equal(r.verdict, "Safe to link");
 });
+
+test("the Drift Watch demo button points at two real demo sites and isn't caught by the plain demo handler", async () => {
+  const js = await readFile(new URL("../site/site.js", import.meta.url), "utf8");
+  assert.match(js, /\.demos button\[data-url\]/, "plain demo handler must only take buttons with data-url");
+  const good = html.match(/data-good="([^"]+)"/)[1], later = html.match(/data-later="([^"]+)"/)[1];
+  for (const u of [good, later]) {
+    const r = await scanSite(HOST + u.slice(2));
+    assert.equal(r.complete, true, u);
+  }
+});

@@ -56,7 +56,7 @@ export function renderReport(r) {
     <h3>Checks</h3>
     <ul>${r.checks.map(c => `<li>${icon[c.status]} <b>${esc(c.group)}</b>: ${esc(c.detail)}</li>`).join("")}</ul>
     <h3>Injection flags</h3>
-    ${r.flags.length ? `<ul>${r.flags.map(f => `<li>${sev[f.severity] || "🚩"} <b>${esc(f.agent)}</b> <span class="where">${esc(f.field || "")}</span>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
+    ${r.flags.length ? `<ul>${r.flags.map(f => `<li>${sev[f.severity] || "🚩"} <b>${esc(f.agent)}</b> <span class="where">${esc(f.field || "")}</span>: ${esc(f.label)}${f.match ? ` <code>${esc(f.match)}${f.match.length >= 80 ? "…" : ""}</code>` : ""}</li>`).join("")}</ul>` : "<p>None found by the quick scan.</p>"}
     <h3>Badge</h3>
     <code class="badge">&lt;a href="${location.origin}${location.pathname}?url=${encodeURIComponent(r.input)}${r.fingerprint ? `&amp;pin=${r.fingerprint.slice(0, 16)}` : ""}"&gt;Wardline ${r.score}/100&lt;/a&gt;</code>`;
   el.querySelectorAll("[data-pin],[data-repin]").forEach(b => b.addEventListener("click", () => { savePin(r); renderReport(r); }));

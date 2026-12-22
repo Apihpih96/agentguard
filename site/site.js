@@ -15,7 +15,7 @@ document.querySelector("#scan-form").addEventListener("submit", async e => {
   setLastReport(r);
   renderReport(r);
 });
-document.querySelectorAll(".demos button").forEach(b => b.addEventListener("click", () => {
+document.querySelectorAll(".demos button[data-url]").forEach(b => b.addEventListener("click", () => {
   document.querySelector("#scan-url").value = new URL(b.dataset.url, location.href).href;
   document.querySelector("#scan-form").requestSubmit();
 }));
